@@ -1,10 +1,10 @@
-# SafeHaul API
+# HaulCast API
 
 A Django REST API that finds three routes, checks the weather at the truck's ETA along each one, applies the risk
 rules and recommends a route. It stores nothing, so there is no database.
 
-Part of SafeHaul, weather-aware truck routing. Start with [safehaul-web](https://github.com/Adama-mariko/safehaul-web), which presents the project.
-Deployment is in [safehaul-infra](https://github.com/Adama-mariko/safehaul-infra).
+Part of HaulCast, weather-aware truck routing. Start with [haulcast-web](https://github.com/Adama-mariko/haulcast-web), which presents the project.
+Deployment is in [haulcast-infra](https://github.com/Adama-mariko/haulcast-infra).
 
 ## Run
 
