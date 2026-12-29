@@ -1,0 +1,7 @@
+*
+!manage.py
+!requirements.txt
+!config
+!trips
+trips/tests
+**/__pycache__
