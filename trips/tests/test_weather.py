@@ -49,17 +49,20 @@ class FetchTests(SimpleTestCase):
         return [
             {
                 "hourly": {
-                    "time": [T0], "wind_speed_10m": [float(lat)], "rain": [0.1], "showers": [0.05], "snowfall": [0.0],
+                    "time": [T0],
+                    "wind_speed_10m": [float(lat)],
+                    "rain": [0.1],
+                    "showers": [0.05],
+                    "snowfall": [0.0],
                 },
             }
             for lat in params["latitude"].split(",")
-        ]  # fmt: skip
+        ]
 
     def patch_service(self, **kwargs):
         return patch("trips.services.weather.get_json", **kwargs)
 
     def age_cache(self, minutes):
-        """Moves the clock forward, as seen by the next fetch."""
         later = datetime.now(UTC) + timedelta(minutes=minutes)
         return patch("trips.services.weather.datetime", Mock(now=Mock(return_value=later)))
 

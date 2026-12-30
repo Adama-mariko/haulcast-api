@@ -16,21 +16,51 @@ class ThresholdTests(SimpleTestCase):
                 self.assertEqual(level(**{factor: value}), risk)
 
     def test_wind(self):
-        self.check("wind", {
-            0: LOW, 24.9: LOW, 25: MODERATE, 34.9: MODERATE, 35: HIGH, 44.9: HIGH,
-            45: SEVERE, 54.9: SEVERE, 55: NO_TRAVEL, 90: NO_TRAVEL,
-        })  # fmt: skip
+        self.check(
+            "wind",
+            {
+                0: LOW,
+                24.9: LOW,
+                25: MODERATE,
+                34.9: MODERATE,
+                35: HIGH,
+                44.9: HIGH,
+                45: SEVERE,
+                54.9: SEVERE,
+                55: NO_TRAVEL,
+                90: NO_TRAVEL,
+            },
+        )
 
     def test_rain(self):
-        self.check("rain", {
-            0.09: LOW, 0.10: MODERATE, 0.24: MODERATE, 0.25: HIGH, 0.49: HIGH,
-            0.50: SEVERE, 1.00: SEVERE, 1.01: NO_TRAVEL,
-        })  # fmt: skip
+        self.check(
+            "rain",
+            {
+                0.09: LOW,
+                0.10: MODERATE,
+                0.24: MODERATE,
+                0.25: HIGH,
+                0.49: HIGH,
+                0.50: SEVERE,
+                1.00: SEVERE,
+                1.01: NO_TRAVEL,
+            },
+        )
 
     def test_snow(self):
-        self.check("snow", {
-            0.4: LOW, 0.5: MODERATE, 0.9: MODERATE, 1.0: HIGH, 1.9: HIGH, 2.0: SEVERE, 3.0: SEVERE, 3.1: NO_TRAVEL,
-        })  # fmt: skip
+        self.check(
+            "snow",
+            {
+                0.4: LOW,
+                0.5: MODERATE,
+                0.9: MODERATE,
+                1.0: HIGH,
+                1.9: HIGH,
+                2.0: SEVERE,
+                3.0: SEVERE,
+                3.1: NO_TRAVEL,
+            },
+        )
 
 
 class LoadRuleTests(SimpleTestCase):

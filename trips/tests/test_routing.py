@@ -16,15 +16,16 @@ def make_path(*coordinates, mph=60):
 
 
 def osrm_route(*legs, ref="I 70"):
-    """An OSRM route driven at 60 mph, one leg per list of coordinates."""
     line = list(legs[0]) + [point for leg in legs[1:] for point in leg[1:]]
     parsed = []
     for leg in legs:
         meters = [miles_between(a, b) * 1609.344 for a, b in zip(leg, leg[1:], strict=False)]
-        parsed.append({
-            "annotation": {"distance": meters, "duration": [m / 26.8224 for m in meters]},
-            "steps": [{"ref": ref, "distance": sum(meters)}],
-        })  # fmt: skip
+        parsed.append(
+            {
+                "annotation": {"distance": meters, "duration": [m / 26.8224 for m in meters]},
+                "steps": [{"ref": ref, "distance": sum(meters)}],
+            }
+        )
     return {"geometry": {"coordinates": line}, "legs": parsed}
 
 
@@ -36,7 +37,6 @@ class PathTests(SimpleTestCase):
         self.assertAlmostEqual(point.second, path.duration / 2, places=3)
 
     def test_detour_to_a_via_point_is_cut(self):
-        # East on the highway, 0.4 degree north to the via point, back down, then east again.
         path = make_path((0, 0), (2, 0), (2, 0.4), (2, 0), (4, 0))
         trimmed = trim_detour(path, path.miles[2])
         straight = make_path((0, 0), (4, 0))

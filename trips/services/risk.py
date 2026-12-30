@@ -1,5 +1,3 @@
-"""Weather risk rules from the Spotter brief."""
-
 from dataclasses import dataclass
 from enum import IntEnum
 
@@ -30,7 +28,6 @@ class Assessment:
 
 
 def _classify(value: float, moderate: float, high: float, severe: float) -> Risk:
-    """Bands the brief shares between two columns (0.25, 0.50...) take the higher risk."""
     if value < moderate:
         return Risk.LOW
     if value < high:
@@ -53,7 +50,6 @@ def snow_risk(inches_per_hour: float) -> Risk:
 
 
 def assess(weather: Weather, load_lb: float) -> Assessment:
-    """Worst of wind, rain and snow, with wind raised by the load rules."""
     wind = wind_risk(weather.wind_mph)
     wind_reason = f"Wind {weather.wind_mph:.0f} mph"
     if wind == Risk.SEVERE and load_lb > HEAVY_LOAD_LB:

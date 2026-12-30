@@ -38,7 +38,6 @@ class CheckpointTests(SimpleTestCase):
 
 class PlaceNameTests(SimpleTestCase):
     def test_cities_are_not_repeated(self):
-        # Three points going north from Limon, CO.
         names = describe_places([(-103.69, 39.27), (-103.69, 39.31), (-103.69, 39.45)])
         self.assertEqual(names, ["Limon, CO", "3 mi N of Limon, CO", "13 mi N of Limon, CO"])
 
@@ -134,7 +133,6 @@ class TripApiTests(SimpleTestCase):
         self.assertTrue(all(request == asked[0] for request in asked))
 
     def test_safer_route_wins_over_faster_one(self):
-        # 48 mph on the direct road only: No Travel at 36,000 lb.
         plan = self.post(wind=lambda lon, lat: 48.0 if lat > 37.9 and -99 < lon < -97 else 10.0).json()
         self.assertEqual(plan["recommendedRouteId"], "B")
         self.assertIn("Route A crosses No Travel weather", plan["recommendationReason"])
@@ -201,10 +199,18 @@ class TripApiTests(SimpleTestCase):
 
     def test_invalid_input(self):
         for change in (
-            {"loadLb": -1}, {"loadLb": 80_001}, {"intervalMiles": 30}, {"departureLocal": "soon"},
-            {"departureLocal": "2026-12-30T06:00Z"}, {"departureLocal": 5}, {"origin": None},
-            {"destination": self.body["origin"]}, {"demoWeather": "sunny"}, {"departureLocal": "9999-12-31T23:00"}, {"origin": {"label": "Paris", "lat": 48.8, "lon": 2.3}},
-        ):  # fmt: skip
+            {"loadLb": -1},
+            {"loadLb": 80_001},
+            {"intervalMiles": 30},
+            {"departureLocal": "soon"},
+            {"departureLocal": "2026-12-30T06:00Z"},
+            {"departureLocal": 5},
+            {"origin": None},
+            {"destination": self.body["origin"]},
+            {"demoWeather": "sunny"},
+            {"departureLocal": "9999-12-31T23:00"},
+            {"origin": {"label": "Paris", "lat": 48.8, "lon": 2.3}},
+        ):
             with self.subTest(change=change):
                 response = self.post(**change)
                 self.assertEqual((response.status_code, response.json()["code"]), (400, "invalid_request"))
@@ -232,13 +238,15 @@ class PlacesApiTests(SimpleTestCase):
         def feature(**properties):
             return {"properties": properties, "geometry": {"coordinates": [-96.8, 32.8]}}
 
-        answer = {"features": [
-            feature(name="Dallas", state="Texas", countrycode="US"),
-            feature(name="Dallas", state="Texas", countrycode="US"),
-            feature(name="Toronto", state="Ontario", countrycode="CA"),
-            feature(name="Dallas Township", state="Michigan", countrycode="US"),
-            feature(name="Dallas", state="Oregon", county="Polk", countrycode="US"),
-        ]}  # fmt: skip
+        answer = {
+            "features": [
+                feature(name="Dallas", state="Texas", countrycode="US"),
+                feature(name="Dallas", state="Texas", countrycode="US"),
+                feature(name="Toronto", state="Ontario", countrycode="CA"),
+                feature(name="Dallas Township", state="Michigan", countrycode="US"),
+                feature(name="Dallas", state="Oregon", county="Polk", countrycode="US"),
+            ]
+        }
         with patch("trips.services.places.get_json", return_value=answer) as get:
             labels = [place["label"] for place in self.client.get("/api/places?q=da").json()]
         self.assertEqual(labels, ["Dallas, TX", "Dallas, OR"])

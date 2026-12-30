@@ -1,5 +1,3 @@
-"""Distances and timed paths. Coordinates are (lon, lat), as in GeoJSON."""
-
 from bisect import bisect_left
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
@@ -30,8 +28,6 @@ class PathPoint:
 
 @dataclass(frozen=True)
 class Path:
-    """A road with the distance and driving time reached at each vertex."""
-
     coordinates: list[LonLat]
     miles: list[float]
     seconds: list[float]
@@ -60,7 +56,6 @@ class Path:
             yield self.at(start + (end - start) * i / count)
 
     def without(self, start: float, end: float) -> "Path":
-        """The same road with the stretch between two miles cut out."""
         a, b = self.at(start), self.at(end)
         before = bisect_left(self.miles, a.mile)
         after = bisect_left(self.miles, b.mile)
@@ -73,8 +68,6 @@ class Path:
 
 
 class ProximityIndex:
-    """Finds stored points within about `radius` miles, using square cells."""
-
     def __init__(self, points: Iterable[LonLat], radius: float, latitude: float):
         self._lat_step = radius / MILES_PER_DEGREE
         self._lon_step = self._lat_step / max(0.2, cos(radians(latitude)))
@@ -93,7 +86,6 @@ class ProximityIndex:
 
 
 def simplify(line: list[LonLat], tolerance: float) -> list[LonLat]:
-    """Ramer-Douglas-Peucker, without recursion. The tolerance is in degrees."""
     keep = {0, len(line) - 1}
     stack = [(0, len(line) - 1)]
     while stack:

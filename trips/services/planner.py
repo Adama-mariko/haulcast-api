@@ -1,5 +1,3 @@
-"""Builds the trip plan and the corridor forecast from routes, weather and risk rules."""
-
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 from math import ceil
@@ -27,11 +25,9 @@ class Trip:
     origin_label: str
     destination_label: str
     departure_local: datetime
-    """Wall-clock time at the origin, without a time zone."""
     load_lb: int
     interval_miles: int
     demo_weather: str | None = None
-    """A scenario of invented weather, only when the request asks for one."""
 
 
 @dataclass(frozen=True)
@@ -59,8 +55,6 @@ def _departure(trip: Trip) -> datetime:
 
 
 def _forecast_dates(trip: Trip, routes: list[Route]) -> tuple[date, date]:
-    """UTC days covering the trip and the slider, whatever the departure hour, so any hour is cached."""
-    # A day of departure hours, up to 8 hours behind UTC, then the drive and the last hour's total.
     hours = 24 + 8 + max(FORECAST_HOURS, *(route.path.duration / 3600 for route in routes)) + 2
     start = trip.departure_local.date()
     end = start + timedelta(days=ceil(hours / 24) - 1)
@@ -68,7 +62,6 @@ def _forecast_dates(trip: Trip, routes: list[Route]) -> tuple[date, date]:
 
 
 def _load(trip: Trip) -> TripWeather:
-    """Everything the plan and the heatmap share, so the second one finds its forecasts in the cache."""
     departure = _departure(trip)
     routes = find_routes(trip.origin, trip.destination)
     grid = weather_grid(routes)
@@ -85,7 +78,6 @@ def _iso(moment: datetime) -> str:
 
 
 def _whole_minutes(seconds: float) -> int:
-    """Durations and ETAs share this rounding, so departure plus duration always equals arrival."""
     return round(seconds / 60) * 60
 
 
@@ -145,7 +137,6 @@ def plan_trip(trip: Trip) -> dict:
         "routes": [data for data, _ in built],
         "recommendedRouteId": recommendation.route_id,
         "recommendationReason": recommendation.reason,
-        # Invented weather has no horizon.
         "forecastWindowEnd": None
         if trip.demo_weather
         else _iso(datetime.now(UTC) + timedelta(hours=FORECAST_HOURS)),
@@ -154,7 +145,6 @@ def plan_trip(trip: Trip) -> dict:
 
 
 def corridor_forecast(trip: Trip) -> dict:
-    """Weather around the routes for each hour from 0 to 48 after departure."""
     weather = _load(trip)
     nodes = weather.grid.nodes
     start = weather.departure.timestamp()

@@ -1,5 +1,3 @@
-"""Where the weather is read: checkpoints along the routes and a grid around them."""
-
 from dataclasses import dataclass
 from math import ceil, cos, radians
 
@@ -7,9 +5,7 @@ from .geo import MILES_PER_DEGREE, LonLat
 from .routing import Route
 
 INTERVALS = (10, 25, 50)
-# A forecast request must stay within Open-Meteo's 600 locations a minute, and leave room for a second trip.
 MAX_LOCATIONS = 400
-# Cell size in degrees and most heatmap nodes, best first. Only the longest trips need the later ones.
 DETAIL = ((0.25, 175), (0.5, 175), (0.5, 100), (1.0, 175))
 
 
@@ -17,10 +13,8 @@ DETAIL = ((0.25, 175), (0.5, 175), (0.5, 100), (1.0, 175))
 class WeatherGrid:
     cell_degrees: float
     nodes: list[LonLat]
-    """Regular grid around the routes, for the heatmap."""
     node_spacing_miles: float
     points: list[LonLat]
-    """Every location the trip needs, whatever the checkpoint interval."""
 
     def snap(self, at: LonLat) -> LonLat:
         return _snap(at, self.cell_degrees)
@@ -31,23 +25,19 @@ def _snap(at: LonLat, size: float) -> LonLat:
 
 
 def checkpoint_miles(length: float, interval: float) -> list[float]:
-    """0, then every interval, then the destination."""
     miles = [float(i * interval) for i in range(ceil(length / interval))] or [0.0]
-    # A checkpoint right before the destination would repeat it.
     if len(miles) > 1 and length - miles[-1] < 1:
         miles.pop()
     return [*miles, length]
 
 
 def covered_miles(miles: list[float]) -> list[float]:
-    """Road each checkpoint stands for: up to halfway to its neighbors. Adds up to the full route."""
     middles = [(a + b) / 2 for a, b in zip(miles, miles[1:], strict=False)]
     edges = [miles[0], *middles, miles[-1]]
     return [end - start for start, end in zip(edges, edges[1:], strict=False)]
 
 
 def _nodes(routes: list[Route], cell: float, most: int) -> tuple[list[LonLat], float]:
-    """Nodes sit on the cells, so those near a road reuse its forecast."""
     latitudes = [lat for route in routes for _, lat in route.path.coordinates[::50]]
     stretch = cos(radians((min(latitudes) + max(latitudes)) / 2))
     multiple = 1

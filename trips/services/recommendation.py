@@ -1,5 +1,3 @@
-"""Ranks routes in the order set by the Spotter brief."""
-
 from dataclasses import dataclass
 
 from .risk import Risk
@@ -18,10 +16,6 @@ class RouteScore:
 
     @property
     def rank(self) -> tuple:
-        """Lower is better. Values are rounded as displayed, so invisible differences never decide.
-
-        The brief does not rank No Travel miles. They come first, because no saving justifies them.
-        """
         miles = self.miles_by_level
         return (
             not self.is_safe,
@@ -40,7 +34,6 @@ class Recommendation:
 
 
 def _compare(best: RouteScore, other: RouteScore) -> str:
-    """The first ranking rule that separates the two routes."""
     name = f"Route {other.route_id}"
     if not other.is_safe:
         return (

@@ -1,5 +1,3 @@
-"""IANA time zone at exact coordinates, from offline boundaries. Some counties differ from their state."""
-
 from functools import cache
 from zoneinfo import ZoneInfo
 
