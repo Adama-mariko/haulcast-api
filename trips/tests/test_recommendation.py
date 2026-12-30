@@ -30,6 +30,11 @@ class RecommendationTests(SimpleTestCase):
     def test_then_lowest_average_risk(self):
         self.assertEqual(self.best(score("A", average=1.4, hours=5), score("B", average=1.2)), "B")
 
+    def test_a_small_difference_in_average_risk_comes_before_time(self):
+        result = recommend([score("B", average=1.04, hours=10), score("C", average=1.0, hours=11)])
+        self.assertEqual(result.route_id, "C")
+        self.assertEqual(result.reason, "Route B has a higher average risk, 1.04 against 1.00.")
+
     def test_then_shortest_time(self):
         self.assertEqual(self.best(score("A", hours=11), score("B", hours=10)), "B")
 

@@ -39,7 +39,9 @@ class PointForecast:
 
     def at(self, timestamp: float) -> Weather:
         """Wind is a value on the hour, so it is interpolated. Rain and snow are totals of the hour
-        before their timestamp, so the hour being driven is the next one listed."""
+        before their timestamp, so the hour being driven is the next one listed.
+
+        Rounded as displayed, so the risk always matches the numbers on screen."""
         position = (timestamp - self.first_hour) / HOUR
         hour = int(position)
         if position < 0 or hour + 1 >= len(self.wind_mph):
@@ -58,7 +60,8 @@ class PointForecast:
                 "The forecast does not reach the end of this trip. Pick an earlier departure."
             )
         wind, next_wind, rain, snow = values
-        return Weather(wind + (next_wind - wind) * (position - hour), rain, snow)
+        wind += (next_wind - wind) * (position - hour)
+        return Weather(round(wind), round(rain, 2), round(snow, 1))
 
 
 @dataclass(frozen=True)

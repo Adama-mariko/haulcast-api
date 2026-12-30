@@ -28,7 +28,7 @@ class RouteScore:
             round(miles[Risk.NO_TRAVEL]),
             round(miles[Risk.SEVERE]),
             round(miles[Risk.HIGH]),
-            round(self.average_risk, 1),
+            round(self.average_risk, 2),
             self.duration_seconds,
         )
 
@@ -50,9 +50,9 @@ def _compare(best: RouteScore, other: RouteScore) -> str:
         mine, theirs = round(best.miles_by_level[level]), round(other.miles_by_level[level])
         if theirs != mine:
             return f"{name} has {theirs} {label} miles, against {mine}."
-    mine, theirs = round(best.average_risk, 1), round(other.average_risk, 1)
+    mine, theirs = round(best.average_risk, 2), round(other.average_risk, 2)
     if theirs != mine:
-        return f"{name} has a higher average risk, {theirs} against {mine}."
+        return f"{name} has a higher average risk, {theirs:.2f} against {mine:.2f}."
     minutes = round((other.duration_seconds - best.duration_seconds) / 60)
     return (
         f"{name} has the same risk and takes {minutes} min longer." if minutes else f"{name} is equivalent."

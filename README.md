@@ -60,6 +60,7 @@ message can be shown to the driver. A departure too far ahead also returns `late
 
 - **Limits.** Where two bands of the brief share a value, the higher risk applies: 0.25 in/hr of rain is High. Exactly
   1.00 in/hr of rain and 3.0 in/hr of snow stay Severe, because No Travel starts above them.
+- **Rounding.** The risk is calculated from the numbers on screen: whole mph, 0.01 in/hr of rain, 0.1 in/hr of snow.
 - **Checkpoint risk** is the worst of wind, rain and snow. Each checkpoint stands for the road up to halfway to its
   neighbors, so the miles by level add up to the route.
 - **No Travel.** The brief does not rank No Travel miles. A route that has any is never recommended while a safe one
@@ -69,7 +70,8 @@ message can be shown to the driver. A departure too far ahead also returns `late
   forecast, and the app says from what time.
 - **Average risk** is weighted by miles, from 1 (Low) to 5 (No Travel). Each checkpoint covers the road halfway to its
   neighbors, so the first and last ones count for less than a plain average of checkpoints would give them. The
-  checkpoints page writes the sum out, such as (370 mi × 1 + 100 mi × 2 + 75 mi × 3 + 250 mi × 5) ÷ 795 mi = 2.6.
+  checkpoints page writes the sum out, such as (370 mi × 1 + 100 mi × 2 + 75 mi × 3 + 250 mi × 5) ÷ 795 mi = 2.57.
+  Routes are compared on two decimals, as displayed, so 1.00 is preferred to 1.04 even when the drive is longer.
 - **Three routes.** OSRM often finds only one on long trips. The others are requested through a point beside the direct
   line, and the detour to that point is cut out. Routes that share over 75% of their road are dropped, so a few trips
   get fewer than three.

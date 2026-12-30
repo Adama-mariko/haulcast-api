@@ -110,9 +110,9 @@ def _build_route(route: Route, trip: Trip, weather: TripWeather) -> tuple[dict, 
                 "near": near,
                 "eta": _iso(eta),
                 "timeZone": time_zone_at(point.coordinates).key,
-                "windMph": round(conditions.wind_mph, 1),
-                "rainInHr": round(conditions.rain_in_hr, 3),
-                "snowInHr": round(conditions.snow_in_hr, 2),
+                "windMph": conditions.wind_mph,
+                "rainInHr": conditions.rain_in_hr,
+                "snowInHr": conditions.snow_in_hr,
                 "level": assessment.level,
                 "reason": assessment.reason,
             }
@@ -129,7 +129,7 @@ def _build_route(route: Route, trip: Trip, weather: TripWeather) -> tuple[dict, 
             for lon, lat in simplify(route.path.coordinates, GEOMETRY_TOLERANCE_DEGREES)
         ],
         "milesByLevel": {str(int(level)): round(miles, 1) for level, miles in miles_by_level.items()},
-        "averageRisk": round(average, 3),
+        "averageRisk": round(average, 2),
         "checkpoints": checkpoints,
     }
     return data, RouteScore(route.id, miles_by_level, average, duration)
@@ -165,8 +165,8 @@ def corridor_forecast(trip: Trip) -> dict:
     return {
         "nodes": [{"lon": lon, "lat": lat} for lon, lat in nodes],
         "spacingMiles": round(weather.grid.node_spacing_miles, 2),
-        "windMph": [[round(w.wind_mph, 1) for w in hour] for hour in hours],
-        "rainInHr": [[round(w.rain_in_hr, 3) for w in hour] for hour in hours],
-        "snowInHr": [[round(w.snow_in_hr, 2) for w in hour] for hour in hours],
+        "windMph": [[w.wind_mph for w in hour] for hour in hours],
+        "rainInHr": [[w.rain_in_hr for w in hour] for hour in hours],
+        "snowInHr": [[w.snow_in_hr for w in hour] for hour in hours],
         "level": [[assess(w, trip.load_lb).level for w in hour] for hour in hours],
     }

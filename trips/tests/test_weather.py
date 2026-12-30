@@ -5,6 +5,7 @@ from django.core.cache import cache
 from django.test import SimpleTestCase
 
 from trips.errors import DepartureOutOfRange, ServiceBusy, WeatherUnavailable
+from trips.services.risk import Risk, assess
 from trips.services.weather import PointForecast, fetch_forecasts
 
 T0 = 1_800_000_000 - 1_800_000_000 % 3600
@@ -20,6 +21,11 @@ class PointForecastTests(SimpleTestCase):
     def test_on_the_hour_rain_is_the_hour_that_starts(self):
         weather = self.forecast.at(T0 + 3600)
         self.assertEqual((weather.wind_mph, weather.rain_in_hr), (20, 0.3))
+
+    def test_risk_uses_the_numbers_on_screen(self):
+        weather = PointForecast(T0, [34.6, 34.6], [0, 0.246], [0, 0.498]).at(T0)
+        self.assertEqual((weather.wind_mph, weather.rain_in_hr, weather.snow_in_hr), (35, 0.25, 0.5))
+        self.assertEqual(assess(weather, 0).level, Risk.HIGH)
 
     def test_missing_values_are_never_read_as_calm(self):
         with self.assertRaises(DepartureOutOfRange):
