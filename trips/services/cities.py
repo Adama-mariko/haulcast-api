@@ -1,5 +1,3 @@
-"""Nearest US city of over 1,000 people, from GeoNames (CC BY 4.0). Needs no network."""
-
 import csv
 from functools import cache
 from math import atan2, cos, degrees, floor, radians
@@ -53,7 +51,6 @@ def _direction(start: LonLat, end: LonLat) -> str:
 
 
 def describe_places(points: list[LonLat]) -> list[str]:
-    """Names each point without repeating a city: 'Denton, TX' once, then '12 mi N of Denton, TX'."""
     cities = [_nearest(at) for at in points]
     distances = [miles_between(city[1], at) if city else 0.0 for city, at in zip(cities, points, strict=True)]
     closest: dict[str, float] = {}

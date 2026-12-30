@@ -1,10 +1,3 @@
-"""Three distinct routes from OSRM.
-
-OSRM often returns a single route on long trips. The missing ones are requested through a point
-placed to one side of the direct line, then cleaned: driving to that point usually means leaving
-the highway and coming back the same way, and this detour is cut out.
-"""
-
 import logging
 from dataclasses import dataclass
 from itertools import accumulate
@@ -23,7 +16,6 @@ METERS_PER_MILE = 1609.344
 CACHE_SECONDS = 6 * 3600
 ROUTE_COUNT = 3
 
-# Side offsets to try, as a share of the direct distance.
 VIA_OFFSETS = (0.18, -0.18, 0.3, -0.3, 0.42, -0.42)
 MAX_DETOUR = 1.4
 LAST_RESORT_DETOUR = 2.0
@@ -46,14 +38,12 @@ class Route:
 
 
 def _road_ref(raw: str) -> str:
-    """'US 40; I 70' becomes 'I-70': drivers know interstates best."""
     refs = [ref.strip() for ref in raw.split(";") if ref.strip()]
     refs.sort(key=lambda ref: (not ref.startswith("I "), not ref.startswith("US ")))
     return refs[0].replace(" ", "-", 1) if refs else ""
 
 
 def _parse(route: dict) -> tuple[Road, int]:
-    """Returns the road and the vertex where its first leg ends."""
     coordinates = [tuple(point) for point in route["geometry"]["coordinates"]]
     meters = [value for leg in route["legs"] for value in leg["annotation"]["distance"]]
     seconds = [value for leg in route["legs"] for value in leg["annotation"]["duration"]]
@@ -95,7 +85,6 @@ def _request(points: list[LonLat], alternatives: int = 0) -> list[tuple[Road, in
 
 
 def trim_detour(path: Path, via_mile: float) -> Path:
-    """Cuts the out-and-back around a via point, from where the path first rejoins itself."""
     window = min(150.0, path.length / 3)
     before = list(path.sample(0.2, max(0.0, via_mile - window), via_mile))
     after = list(path.sample(0.2, via_mile, min(path.length, via_mile + window)))
@@ -113,7 +102,6 @@ def trim_detour(path: Path, via_mile: float) -> Path:
 
 
 def overlap(path: Path, other: Path) -> float:
-    """Share of `path` that runs on the same road as `other`."""
     spacing = max(0.5, min(path.length, other.length) / 500)
     radius = max(SAME_ROAD_MILES, spacing)
     index = ProximityIndex((p.coordinates for p in other.sample(spacing)), radius, path.at(0).lat)
@@ -122,7 +110,6 @@ def overlap(path: Path, other: Path) -> float:
 
 
 def _via_point(origin: LonLat, destination: LonLat, offset: float) -> LonLat:
-    """A point beside the middle of the direct line, `offset` of its length away."""
     lat = (origin[1] + destination[1]) / 2
     stretch = cos(radians(lat))
     dx, dy = (destination[0] - origin[0]) * stretch, destination[1] - origin[1]
@@ -130,7 +117,6 @@ def _via_point(origin: LonLat, destination: LonLat, offset: float) -> LonLat:
 
 
 def _name(road: Road, others: list[Road]) -> str:
-    """The two highways that best set this route apart, in driving order."""
 
     def distinct_miles(ref: str) -> float:
         miles = road.miles_by_ref[ref]
@@ -190,7 +176,6 @@ def _find_roads(origin: LonLat, destination: LonLat) -> list[Road]:
 
 
 def find_routes(origin: LonLat, destination: LonLat) -> list[Route]:
-    """Up to three routes, fastest first, named A, B and C."""
     key = "routes:" + ":".join(f"{value:.4f}" for value in (*origin, *destination))
     if cached := cache.get(key):
         return cached
@@ -199,6 +184,5 @@ def find_routes(origin: LonLat, destination: LonLat) -> list[Route]:
         Route(letter, name, road.path)
         for letter, name, road in zip("ABC", _unique_names(roads), roads, strict=False)
     ]
-    # An incomplete answer may come from a passing failure, so it is soon asked again.
     cache.set(key, routes, CACHE_SECONDS if len(routes) == ROUTE_COUNT else 300)
     return routes

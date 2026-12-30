@@ -11,8 +11,6 @@ MAX_QUERY_LENGTH = 200
 
 
 class HealthView(APIView):
-    """GET /api/health: tells the host that Django is ready."""
-
     throttle_classes = []
 
     def get(self, request: Request) -> Response:
@@ -20,8 +18,6 @@ class HealthView(APIView):
 
 
 class PlacesView(APIView):
-    """GET /api/places?q=dallas"""
-
     throttle_scope = "places"
 
     def get(self, request: Request) -> Response:
@@ -36,8 +32,6 @@ def _read_trip(request: Request) -> tuple[dict, Trip]:
 
 
 class PlanView(APIView):
-    """POST /api/plan: three routes with checkpoints, risk and a recommendation."""
-
     throttle_scope = "trips"
 
     def post(self, request: Request) -> Response:
@@ -46,8 +40,6 @@ class PlanView(APIView):
 
 
 class CorridorView(APIView):
-    """POST /api/corridor: 49 hours of weather around the routes, for the heatmap."""
-
     throttle_scope = "trips"
 
     def post(self, request: Request) -> Response:

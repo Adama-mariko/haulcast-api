@@ -17,8 +17,6 @@ class PlaceSerializer(serializers.Serializer):
 
 
 class LocalDateTimeField(serializers.Field):
-    """A wall-clock time without an offset, such as 2026-12-30T06:00."""
-
     def to_internal_value(self, data):
         try:
             moment = datetime.fromisoformat(data)
@@ -37,10 +35,10 @@ class LocalDateTimeField(serializers.Field):
 class TripSerializer(serializers.Serializer):
     origin = PlaceSerializer()
     destination = PlaceSerializer()
-    departureLocal = LocalDateTimeField()  # noqa: N815
-    loadLb = serializers.IntegerField(min_value=0, max_value=MAX_LOAD_LB)  # noqa: N815
-    intervalMiles = serializers.ChoiceField(choices=INTERVALS)  # noqa: N815
-    demoWeather = serializers.ChoiceField(choices=SCENARIOS, allow_null=True, default=None)  # noqa: N815
+    departureLocal = LocalDateTimeField()
+    loadLb = serializers.IntegerField(min_value=0, max_value=MAX_LOAD_LB)
+    intervalMiles = serializers.ChoiceField(choices=INTERVALS)
+    demoWeather = serializers.ChoiceField(choices=SCENARIOS, allow_null=True, default=None)
 
     def validate(self, data):
         origin, destination = data["origin"], data["destination"]

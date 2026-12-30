@@ -1,9 +1,3 @@
-"""Hourly forecasts from Open-Meteo.
-
-The free plan counts locations, not calls: 600 a minute and 5,000 an hour. Points are therefore rounded to
-a grid, shared between routes and the heatmap, asked for in one call and kept for an hour.
-"""
-
 import logging
 from collections.abc import Iterable
 from dataclasses import dataclass
@@ -20,7 +14,6 @@ from .risk import Weather
 logger = logging.getLogger(__name__)
 HOUR = 3600
 FRESH_SECONDS = HOUR
-# Older forecasts are only shown, with their time, while the live service refuses to answer.
 KEEP_SECONDS = 24 * HOUR
 PAUSE_SECONDS = 60
 PAUSED = "weather:paused"
@@ -32,16 +25,11 @@ DOWN_MESSAGE = "The weather service is not answering, so the risk can't be check
 @dataclass(frozen=True)
 class PointForecast:
     first_hour: int
-    """Unix time of the first value."""
     wind_mph: list[float | None]
     rain_in: list[float | None]
     snow_in: list[float | None]
 
     def at(self, timestamp: float) -> Weather:
-        """Wind is a value on the hour, so it is interpolated. Rain and snow are totals of the hour
-        before their timestamp, so the hour being driven is the next one listed.
-
-        Rounded as displayed, so the risk always matches the numbers on screen."""
         position = (timestamp - self.first_hour) / HOUR
         hour = int(position)
         if position < 0 or hour + 1 >= len(self.wind_mph):
@@ -54,7 +42,6 @@ class PointForecast:
             self.rain_in[hour + 1],
             self.snow_in[hour + 1],
         )
-        # The last forecast day reports missing wind next to 0 rain. Unknown must never pass for calm.
         if None in values:
             raise DepartureOutOfRange(
                 "The forecast does not reach the end of this trip. Pick an earlier departure."
@@ -68,12 +55,10 @@ class PointForecast:
 class Forecasts:
     by_point: dict[LonLat, PointForecast]
     outdated_since: datetime | None
-    """When the oldest forecast was fetched, if the live service could not refresh it."""
 
 
 def _parse(place: dict) -> PointForecast:
     hourly = place["hourly"]
-    # Open-Meteo splits rain into widespread rain and showers; the truck meets both.
     rain = [
         None if steady is None else steady + (showers or 0.0)
         for steady, showers in zip(hourly["rain"], hourly["showers"], strict=True)
@@ -105,7 +90,6 @@ def _fetch(points: list[LonLat], start: date, end: date) -> dict[LonLat, PointFo
 
 
 def fetch_forecasts(points: Iterable[LonLat], start: date, end: date) -> Forecasts:
-    """Forecasts for UTC days, with at most one call. Falls back to older ones if the service refuses."""
     keys = {point: f"weather:{point[0]:g}:{point[1]:g}:{start}:{end}" for point in points}
     cached = cache.get_many(keys.values())
     now = datetime.now(UTC)

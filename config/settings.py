@@ -1,5 +1,3 @@
-"""Django settings. The service keeps no user data, so there is no database."""
-
 import os
 from pathlib import Path
 
@@ -25,7 +23,6 @@ DATABASES = {}
 USE_TZ = True
 TIME_ZONE = "UTC"
 
-# Routes and forecasts are reused between the plan, its heatmap and other intervals.
 CACHES = {
     "default": {
         "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
@@ -40,7 +37,6 @@ REST_FRAMEWORK = {
     "DEFAULT_PARSER_CLASSES": ["rest_framework.parsers.JSONParser"],
     "UNAUTHENTICATED_USER": None,
     "EXCEPTION_HANDLER": "trips.errors.exception_handler",
-    # Protects the free third-party services behind this API.
     "DEFAULT_THROTTLE_CLASSES": ["rest_framework.throttling.ScopedRateThrottle"],
     "DEFAULT_THROTTLE_RATES": {"places": "120/min", "trips": "30/min"},
 }
